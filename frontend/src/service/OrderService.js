@@ -1,6 +1,8 @@
 import http from "../http_common";
 
+
 class OrderService {
+
   getAll() {
     return http.get("/orders");
   }

@@ -1,4 +1,5 @@
 import http from "../http_common";
+import AuthService from "@/service/AuthService"
 
 class InvoiceService {
 
@@ -17,7 +18,16 @@ class InvoiceService {
 
 
     getAll() {
+        this.verifyUser();
         return http.get("/payment");
+    }
+
+    verifyUser() {
+        var autenticado = AuthService.isAuthenticated;
+        if(!autenticado) {
+            return http.get("/api/auth/login")
+        }
+        return autenticado;
     }
 
     get(id) {

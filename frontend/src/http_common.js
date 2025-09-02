@@ -1,42 +1,21 @@
 import axios from 'axios';
-
-const API_BASE_URL = 'http://localhost:8080';
+import AuthService from '@/service/AuthService';
 
 const http = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: 'http://localhost:8080', // ou sua URL
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000, // 10 segundos
 });
 
-// Interceptor para requisições
-http.interceptors.request.use(
-  (config) => {
-    console.log('Fazendo requisição para:', config.baseURL + config.url);
-    return config;
-  },
-  (error) => {
-    console.error('Erro na requisição:', error);
-    return Promise.reject(error);
+// Interceptor adiciona token automaticamente
+http.interceptors.request.use(config => {
+  const token = AuthService.getToken();
+  console.log('token: ' + token)
+  if (token) {
+    config.headers['Authorization'] = `Bearer ${token}`;
   }
-);
-
-// Interceptor para respostas
-http.interceptors.response.use(
-  (response) => {
-    console.log('Resposta recebida:', response.data);
-    return response;
-  },
-  (error) => {
-    console.error('Erro na resposta:', error);
-    
-    if (error.code === 'ERR_NETWORK') {
-      console.error('❌ Erro de rede - Verifique se o backend está rodando na porta 8080');
-    }
-    
-    return Promise.reject(error);
-  }
-);
+  return config;
+});
 
 export default http;

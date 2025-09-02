@@ -1,183 +1,179 @@
 <template>
-  <v-container fluid class="fill-height">
-    <v-row justify="center" align="center" class="fill-height">
-      <v-col cols="12" sm="8" md="6" lg="4">
-        <v-card class="elevation-8 pa-4">
-          <v-card-title class="text-center">
-            <h2 class="text-h4 mb-4">Login</h2>
-          </v-card-title>
-          
-          <!-- Credenciais padrão -->
-          <v-alert
-            type="info"
-            variant="tonal"
-            class="mb-6"
-            border="start"
-          >
-            <v-alert-title>Credenciais Padrão:</v-alert-title>
-            <div class="mt-2">
-              <strong>Admin:</strong> admin / 123456<br>
-              <strong>User:</strong> user / 123456
-            </div>
-          </v-alert>
-          
-          <v-card-text>
-            <v-form @submit.prevent="handleLogin" ref="loginForm">
-              <v-text-field
-                v-model="credentials.username"
-                label="Usuário"
-                prepend-icon="mdi-account"
-                variant="outlined"
-                required
-                :rules="[rules.required]"
-                class="mb-3"
-              />
-              
-              <v-text-field
-                v-model="credentials.password"
-                label="Senha"
-                prepend-icon="mdi-lock"
-                type="password"
-                variant="outlined"
-                required
-                :rules="[rules.required]"
-                class="mb-4"
-              />
-              
-              <v-btn
-                type="submit"
-                block
-                color="primary"
-                size="large"
-                :loading="isLoading"
-                class="mb-4"
-              >
-                Entrar
+  <v-app>
+    <v-main>
+      <v-container fill-height fluid>
+        <v-row class="ma-0 pa-0" justify="center">
+          <v-col cols="12" sm="8" md="6" lg="4">
+            <v-card class="pa-4 elevation-8">
+              <v-card-title class="text-center">
+                <strong>Menu de Registro</strong>
+              </v-card-title>
+
+              <div class="default-credentials">
+                Lorem Ipsum é apenas um texto fictício comumente usado na indústria de impressão e
+                composição desde os anos 1500, quando um tipógrafo desconhecido pegou uma galera de
+                tipos e
+              </div>
+
+              <v-card-text>
+                <PangareField v-model="credentials.username" prepend-icon="mdi-account-circle" valueLabel="Usuário" />
+                <PangareField v-model="credentials.password" prepend-icon="mdi-lock" type="password"
+                  valueLabel="Senha" />
+                <PangareField v-model="credentials.email" prepend-icon="mdi-email" type="email" valueLabel="E-mail" />
+
+                <v-btn color="success" block class="mb-4" @click="teste">
+                  Registrar
+                </v-btn>
+                <!-- <v-btn color="success" block class="mb-4" @click="onRegister">
+                  Registrar
+                </v-btn> -->
+
+                Já tem conta? Clique <a href="/login">AQUI</a> para se autenticar.
+
+                <v-alert v-if="this.credentials.error" type="warning" dense class="mt-2">
+                  Por favor preencha todos os campos!
+                </v-alert>
+
+              </v-card-text>
+            </v-card>
+          </v-col>
+        </v-row>
+
+        <!-- <v-dialog v-model="isConfirming" persistent max-width="400">
+          <v-card>
+            <v-card-title class="headline text-center">
+              Confirmação de Token
+            </v-card-title>
+
+            <v-card-text class="text-center">
+
+              <v-spacer></v-spacer>
+              Digite o token enviado para o email {{ this.credentials.email }}
+              <v-spacer></v-spacer>
+              <PangareField v-model="credentials.token">Digite aqui</PangareField>
+            </v-card-text>
+            <v-card-text>
+
+
+
+
+              <v-alert v-if="error" type="error" dense class="mt-2">
+                Token incorreto.
+              </v-alert>
+            </v-card-text>
+            <v-card-actions>
+
+
+
+              <v-btn color="grey" text @click="isConfirming = false">
+                Cancelar
               </v-btn>
-            </v-form>
-            
-            <!-- Mensagens -->
-            <v-alert
-              v-if="message"
-              :type="messageType"
-              variant="tonal"
-              closable
-              @click:close="message = ''"
-              class="mb-4"
-            >
-              {{ message }}
-            </v-alert>
-            
-            <!-- Botões de login rápido -->
-            <v-divider class="mb-4" />
-            
-            <div class="text-center mb-4">
-              <v-chip-group>
-                <v-chip
-                  color="red"
-                  @click="quickLogin('admin')"
-                  variant="flat"
-                  prepend-icon="mdi-shield-account"
-                >
-                  Login Admin
-                </v-chip>
-                <v-chip
-                  color="green"
-                  @click="quickLogin('user')"
-                  variant="flat"
-                  prepend-icon="mdi-account"
-                >
-                  Login User
-                </v-chip>
-              </v-chip-group>
-            </div>
-            
-            <!-- Link para registro -->
-            <v-divider class="mb-4" />
-            <div class="text-center">
-              <span class="text-body-2">Não tem conta? </span>
-              <v-btn
-                variant="text"
-                color="primary"
-                @click="$emit('show-register')"
-                size="small"
-              >
-                Registre-se
+
+              <v-btn color="success" :loading="authing" @click="onValidateToken">
+                {{ authing ? "Validando..." : "Validar" }}
               </v-btn>
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-container>
+            </v-card-actions>
+          </v-card>
+        </v-dialog> -->
+      </v-container>
+    </v-main>
+  </v-app>
 </template>
 
 <script>
-import AuthService from '../service/AuthService';
+import PangareField from '@/components/PangareField.vue';
+import AuthService from '@/service/AuthService';
+import random from 'random-string-generator';
 
 export default {
-  emits: ['login-success', 'show-register'],
+  components: {
+    PangareField,
+  },
   data() {
     return {
       credentials: {
         username: '',
-        password: ''
+        password: '',
+        email: '',
+        token: '',
+        error: false,
       },
-      message: '',
-      messageType: 'error',
-      isLoading: false,
-      rules: {
-        required: value => !!value || 'Campo obrigatório'
-      }
+      isConfirming: false,
+      authing: false,
+      error: false,
+      generatedToken: '',
     };
   },
   methods: {
-    async handleLogin() {
-      const { valid } = await this.$refs.loginForm.validate();
-      if (!valid) return;
 
-      this.isLoading = true;
-      this.message = '';
+    openCount() {
+      this.credentials.error = true;
+      setTimeout(() => {
+        this.credentials.error = false;
+      }, 5000);
+    },
 
+    teste() {
+      console.log('Senha: ' + this.credentials.username)
+      console.log('Password: ' + this.credentials.password)
+      AuthService.register(this.credentials)
+    },
+
+
+    register() {
       try {
-        const response = await AuthService.login(this.credentials);
-        
-        if (response.success) {
-          this.showMessage('Login realizado com sucesso!', 'success');
-          this.$emit('login-success', response.user);
-        } else {
-          this.showMessage(response.message || 'Erro no login', 'error');
-        }
-      } catch (error) {
-        console.error('Erro no login:', error);
-        
-        if (error.code === 'ERR_NETWORK') {
-          this.showMessage('❌ Erro de conexão - Verifique se o backend está rodando', 'error');
-        } else if (error.response?.data?.message) {
-          this.showMessage(error.response.data.message, 'error');
-        } else {
-          this.showMessage('Erro inesperado. Tente novamente.', 'error');
-        }
-      } finally {
-        this.isLoading = false;
+        console.log('enviado pro back: ' + this.credentials)
+        AuthService.register(this.credentials)
+      } catch (e) {
+        console.error('deu erro')
       }
     },
+    onRegister() {
 
-    quickLogin(userType) {
-      this.credentials.username = userType;
-      this.credentials.password = '123456';
-      this.handleLogin();
+      // if (!this.credentials.username || !this.credentials.password || !this.credentials.email) {
+      //   this.openCount();
+      //   return;
+      // }
+
+      this.generatedToken = random(5, 'scoped:ABCDEF');
+      console.log("Token gerado:", this.generatedToken);
+      this.isConfirming = true;
+      this.error = false;
+      this.credentials.token = '';
     },
+    onValidateToken() {
 
-    showMessage(text, type) {
-      this.message = text;
-      this.messageType = type;
-      
-      // Remove mensagem após 5 segundos
-      setTimeout(() => {
-        this.message = '';
-      }, 5000);
-    }
-  }
+      if (!this.credentials) {
+        this.openCount();
+      }
+      if (this.credentials.token !== this.generatedToken) {
+        this.error = true;
+        console.log('Token incorreto');
+      } else {
+        this.error = false;
+        this.authing = true;
+        console.log('Token correto');
+        setTimeout(() => {
+          this.authing = false;
+          this.isConfirming = false;
+          this.$emit('registered', {
+            username: this.credentials.username,
+            email: this.credentials.email,
+          });
+          this.$router.push('/login');
+        }, 1000);
+      }
+    },
+  },
 };
 </script>
+
+<style scoped>
+.default-credentials {
+  background: #f8f9fa;
+  padding: 2rem;
+  border-radius: 3px;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid #4caf50;
+}
+</style>

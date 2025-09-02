@@ -8,6 +8,7 @@
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
+    "@emailjs/browser": "^4.4.1",
     "@mdi/font": "^7.4.47",
     "@ssibrahimbas/v-mask": "^1.0.0",
     "@titou10/v-mask": "^1.2.0",
@@ -17,6 +18,7 @@
     "bootstrap-vue": "^2.23.1",
     "core-js": "^3.8.3",
     "maska": "^3.2.0",
+    "pinia": "^3.0.3",
     "v-mask": "^2.3.0",
     "v-money3": "^3.24.1",
     "vite-plugin-html": "^3.2.2",
