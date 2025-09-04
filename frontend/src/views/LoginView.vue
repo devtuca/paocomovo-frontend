@@ -20,7 +20,7 @@
                   :rules="[v => !!v || 'Senha é obrigatória']" required />
 
                 <v-btn color="primary" block class="my-4" :loading="isLoading" :disabled="!formValid || isLoading"
-                  @click="teste()">
+                  @click="handleLogin()">
                   {{ isLoading ? 'Logando...' : 'Entrar' }}
                 </v-btn>
               </v-form>
@@ -52,8 +52,9 @@ export default {
   data() {
     return {
       credentials: {
-        username: 'salve',
-        password: 'salve',
+        name: '',
+        password: '',
+        email: '',
       },
       isLoading: false,
       message: '',
@@ -63,43 +64,17 @@ export default {
   },
 
   methods: {
-    teste() {
-      try {
-        AuthService.loginTeste(this.credentials)
-
-      } catch (error) {
-        console.error(error, 'deu erro')
-      }
-    },
     async handleLogin() {
+      try {
+        this.isLoading = true;
+        setTimeout(async () => {
+          await AuthService.handleLogin({ ...this.credentials })
+        }, 1000);
 
-      this.isLoading = true;
-      this.clearMessage();
+      } finally {
+        this.isLoading = false;
+      }
 
-      setTimeout(async () => {
-        try {
-          const response = await AuthService.login(this.credentials);
-          console.log('response' + response)
-          if (response.success) {
-            this.showMessage('Login realizado com sucesso!', 'success');
-            this.$emit('login-success', response.user);
-          } else {
-            this.showMessage(response.message || 'Erro no login', 'error');
-          }
-        } catch (err) {
-          console.error('Erro no login:', err);
-          if (err.code === 'ERR_NETWORK') {
-            this.showMessage('Erro de conexão – Verifique o backend', 'error');
-          } else if (err.response?.data?.message) {
-            this.showMessage(err.response.data.message, 'error');
-          } else {
-            this.showMessage('Erro inesperado. Tente novamente.', 'error');
-          }
-        } finally {
-          this.$router.push('/home')
-          this.isLoading = false;
-        }
-      }, 500);
     },
 
     showMessage(text, type) {

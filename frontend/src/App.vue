@@ -1,16 +1,17 @@
 <template>
   <v-app>
     <!-- Barra de navegação -->
-    <v-app-bar v-if="isLogged" app color="primary" dark>
+    <v-app-bar v-if="isLogged()" app color="primary" dark>
       <v-app-bar-nav-icon @click.stop="drawer = !drawer" />
       <v-toolbar-title>PANGARÉ</v-toolbar-title>
       <v-spacer></v-spacer>
 
       <!-- Botões de navegação -->
-      <v-btn variant="text" to="/" prepend-icon="mdi-home">Home</v-btn>
+      <v-btn variant="text" to="/home" prepend-icon="mdi-home">Home</v-btn>
       <v-btn variant="text" to="/clientes" prepend-icon="mdi-account">Clientes</v-btn>
       <v-btn variant="text" to="/payment" prepend-icon="mdi-information">Sobre</v-btn>
-      <v-btn variant="text" @click="logout()" color="red" prepend-icon="mdi-door-open">Deslogar</v-btn>
+      <v-btn variant="text" v-if="isLogged()" @click="logout()" color="red"
+        prepend-icon="mdi-door-open">Deslogar</v-btn>
     </v-app-bar>
 
     <!-- Drawer de navegação -->
@@ -50,15 +51,15 @@ export default {
   methods: {
 
     isLogged() {
-      const teste = localStorage.getItem("isAuthenticated") != false;
-
-      return teste
+      const teste = localStorage.getItem("token") != null;
+      console.log(teste)
+      return localStorage.getItem("token") != null;
     },
 
     logout() {
       AuthService.logout();
 
- 
+
     },
 
 

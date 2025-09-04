@@ -83,7 +83,7 @@
 <script>
 import PangareField from '@/components/PangareField.vue';
 import AuthService from '@/service/AuthService';
-import random from 'random-string-generator';
+import random from 'randomstring'
 
 export default {
   components: {
@@ -116,7 +116,7 @@ export default {
     teste() {
       console.log('Senha: ' + this.credentials.username)
       console.log('Password: ' + this.credentials.password)
-      AuthService.register(this.credentials)
+      AuthService.handleRegister(this.credentials)
     },
 
 
@@ -135,7 +135,7 @@ export default {
       //   return;
       // }
 
-      this.generatedToken = random(5, 'scoped:ABCDEF');
+      this.generatedToken = random.generate(5);
       console.log("Token gerado:", this.generatedToken);
       this.isConfirming = true;
       this.error = false;
